@@ -1,0 +1,28 @@
+<h1>Users</h1>
+<div class="filters">
+  <select [(ngModel)]="roleFilter" (ngModelChange)="load()" aria-label="Filter by role">
+    <option value="">All roles</option>
+    @for (r of roles; track r) { <option [value]="r">{{ r }}</option> }
+  </select>
+</div>
+@if (message) { <p class="success">{{ message }}</p> }
+@if (error) { <p class="error">{{ error }}</p> }
+
+<table>
+  <tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Registered</th><th>Account</th><th></th></tr>
+  @for (u of users; track u.userId) {
+    <tr [class.disabled-row]="u.disabled">
+      <td>{{ u.name }}</td>
+      <td>{{ u.email }}</td>
+      <td>{{ u.phone || '-' }}</td>
+      <td>{{ u.role }}</td>
+      <td>{{ u.createdAt | date: 'dd/MM/yyyy' }}</td>
+      <td>{{ u.disabled ? 'Disabled' : 'Active' }}</td>
+      <td>
+        @if (u.role !== 'ADMIN') {
+          <button type="button" class="small" [class.danger]="!u.disabled" (click)="toggle(u)">{{ u.disabled ? 'Enable' : 'Disable' }}</button>
+        }
+      </td>
+    </tr>
+  }
+</table>

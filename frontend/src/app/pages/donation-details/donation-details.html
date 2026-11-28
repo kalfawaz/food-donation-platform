@@ -1,0 +1,62 @@
+<p><a href="" (click)="$event.preventDefault(); back()">&larr; Back</a></p>
+@if (error) { <p class="error">{{ error }}</p> }
+
+@if (donation; as d) {
+  <div class="card">
+    <h1>{{ d.foodType }} <span class="status" [class.expired]="d.status === 'EXPIRED'">{{ d.status }}</span></h1>
+    @if (d.removalReason) { <p class="error">Removed by the administrator: {{ d.removalReason }}</p> }
+    @if (isNearExpiry(d)) { <p class="badge-urgent big">This food expires within 3 hours. Please collect it soon.</p> }
+    @if (d.imageUrl) {
+      <img class="food-image" [src]="imageSrc(d.imageUrl)" alt="Photo of {{ d.foodType }}" />
+    }
+    <table class="details">
+      <tr><th>Category</th><td>{{ d.category }}</td></tr>
+      <tr><th>Quantity</th><td>{{ d.quantity }} portions</td></tr>
+      <tr><th>Prepared at</th><td>{{ d.preparedAt | date: 'dd/MM/yyyy HH:mm' }}</td></tr>
+      <tr><th>Expires at</th><td>{{ d.expiresAt | date: 'dd/MM/yyyy HH:mm' }}</td></tr>
+      <tr><th>Pickup location</th><td>{{ d.pickupLocation }}</td></tr>
+      <tr><th>Description</th><td>{{ d.description || '-' }}</td></tr>
+      <tr><th>Donor</th><td>{{ d.donorName }}</td></tr>
+      <tr><th>Donor phone</th><td>{{ d.donorPhone || '-' }}</td></tr>
+      @if (d.charityName) { <tr><th>Receiving charity</th><td>{{ d.charityName }}</td></tr> }
+      @if (d.volunteerName) { <tr><th>Volunteer</th><td>{{ d.volunteerName }}</td></tr> }
+    </table>
+
+    @if (canConfirmReceipt) {
+      <div class="request-box">
+        <p>The volunteer has delivered this food. Did you receive it?</p>
+        <button type="button" (click)="confirmReceipt()">Confirm receipt</button>
+      </div>
+    }
+    @if (receiptMessage) { <p class="success">{{ receiptMessage }}</p> }
+
+    @if (history.length > 0) {
+      <h2 class="history-title">History</h2>
+      <ol class="timeline">
+        @for (h of history; track $index) {
+          <li>
+            <strong>{{ h.newStatus }}</strong>
+            <span class="small-text">{{ h.changedAt | date: 'dd/MM/yyyy HH:mm' }} by {{ h.changedByName }} ({{ h.changedByRole }})</span>
+          </li>
+        }
+      </ol>
+    }
+
+    @if (canRequest) {
+      <div class="request-box">
+        <h2>Request this donation</h2>
+        <div class="field">
+          <label for="note">Note to the donor (optional)</label>
+          <textarea id="note" name="note" rows="2" maxlength="500" [(ngModel)]="note"
+                    placeholder="e.g. We can pick it up within one hour"></textarea>
+        </div>
+        @if (requestError) { <p class="error">{{ requestError }}</p> }
+        <button type="button" (click)="sendRequest()" [disabled]="requesting">Request</button>
+      </div>
+    }
+    @if (requestSent) {
+      <p class="success">Request sent. The donor will approve or reject it. Follow it in <a routerLink="/requests/mine">My Requests</a>.</p>
+    }
+    @if (requestError && !canRequest) { <p class="error">{{ requestError }}</p> }
+  </div>
+}

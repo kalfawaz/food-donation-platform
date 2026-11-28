@@ -1,0 +1,33 @@
+<div class="card form">
+  <h1>My Profile</h1>
+  @if (profile) {
+    <p><strong>Email:</strong> {{ profile.email }}<br /><strong>Role:</strong> {{ profile.role }}</p>
+    <form (ngSubmit)="save()" #f="ngForm">
+      <div class="field">
+        <label for="name">Full name / organization name *</label>
+        <input id="name" name="name" [(ngModel)]="form.name" required />
+      </div>
+      <div class="field">
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" [(ngModel)]="form.phone" />
+      </div>
+      <div class="field">
+        <label for="address">Address</label>
+        <input id="address" name="address" [(ngModel)]="form.address" />
+      </div>
+      @if (profile.role === 'CHARITY') {
+        <div class="field">
+          <label for="licenseNo">Charity licence number</label>
+          <input id="licenseNo" name="licenseNo" [(ngModel)]="form.licenseNo" />
+        </div>
+      }
+      @if (message) { <p class="success">{{ message }}</p> }
+      @if (error) { <p class="error">{{ error }}</p> }
+      <button type="submit" [disabled]="f.invalid || saving">Save</button>
+    </form>
+  } @else if (error) {
+    <p class="error">{{ error }}</p>
+  } @else {
+    <p>Loading...</p>
+  }
+</div>

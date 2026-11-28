@@ -1,0 +1,36 @@
+<nav class="navbar">
+  <span class="brand">Food Donation Platform</span>
+
+  @if (auth.currentUser(); as user) {
+    @if (user.role === 'DONOR') {
+      <a routerLink="/donations/new">New Donation</a>
+      <a routerLink="/donations/mine">My Donations</a>
+      <a routerLink="/requests/received">Requests</a>
+    }
+    @if (user.role === 'CHARITY') {
+      <a routerLink="/donations">Available Donations</a>
+      <a routerLink="/requests/mine">My Requests</a>
+    }
+    @if (user.role === 'VOLUNTEER') {
+      <a routerLink="/assignments/mine">My Deliveries</a>
+    }
+    @if (user.role === 'ADMIN') {
+      <a routerLink="/admin/dashboard">Dashboard</a>
+      <a routerLink="/admin/donations">Donations</a>
+      <a routerLink="/admin/deliveries">Deliveries</a>
+      <a routerLink="/admin/users">Users</a>
+      <a routerLink="/admin/reports">Reports</a>
+    }
+    <span class="spacer"></span>
+    <a routerLink="/profile" class="user">{{ user.name }} ({{ user.role }})</a>
+    <button class="secondary" (click)="logout()">Logout</button>
+  } @else {
+    <span class="spacer"></span>
+    <a routerLink="/login">Log in</a>
+    <a routerLink="/register">Register</a>
+  }
+</nav>
+
+<main class="page">
+  <router-outlet />
+</main>

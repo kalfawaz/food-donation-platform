@@ -1,0 +1,50 @@
+<h1>My Deliveries</h1>
+@if (message) { <p class="success">{{ message }}</p> }
+@if (error) { <p class="error">{{ error }}</p> }
+
+@if (loaded && assignments.length === 0) {
+  <p>No deliveries are assigned to you yet. The administrator will assign you one.</p>
+}
+
+@for (a of active; track a.assignmentId) {
+  <div class="card delivery">
+    <h2>{{ a.foodType }} ({{ a.quantity }} portions) <span class="status">{{ a.donationStatus }}</span></h2>
+    <div class="row">
+      <div class="step" [class.done]="a.pickedUpAt">
+        <h3>1. Pick up from</h3>
+        <p><strong>{{ a.donorName }}</strong><br />{{ a.pickupLocation }}<br />Phone: {{ a.donorPhone || '-' }}</p>
+        <p class="small-text">Food expires: {{ a.expiresAt | date: 'dd/MM/yyyy HH:mm' }}</p>
+        @if (a.donationStatus === 'ASSIGNED') {
+          <button type="button" [disabled]="busyId === a.assignmentId" (click)="pickup(a)">Confirm pickup</button>
+        } @else {
+          <p class="success">Picked up {{ a.pickedUpAt | date: 'dd/MM HH:mm' }}</p>
+        }
+      </div>
+      <div class="step">
+        <h3>2. Deliver to</h3>
+        <p><strong>{{ a.charityName }}</strong><br />{{ a.charityAddress || 'Address not given, call the charity' }}<br />Phone: {{ a.charityPhone || '-' }}</p>
+        @if (a.donationStatus === 'PICKED_UP') {
+          <button type="button" [disabled]="busyId === a.assignmentId" (click)="deliver(a)">Confirm delivery</button>
+        } @else {
+          <p class="small-text">Confirm the pickup first.</p>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+@if (finished.length > 0) {
+  <h2>Finished deliveries</h2>
+  <table>
+    <tr><th>Food</th><th>From</th><th>To</th><th>Delivered</th><th>Status</th></tr>
+    @for (a of finished; track a.assignmentId) {
+      <tr>
+        <td>{{ a.foodType }}</td>
+        <td>{{ a.donorName }}</td>
+        <td>{{ a.charityName }}</td>
+        <td>{{ a.deliveredAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+        <td><span class="status">{{ a.donationStatus }}</span></td>
+      </tr>
+    }
+  </table>
+}

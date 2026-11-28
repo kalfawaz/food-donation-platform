@@ -1,0 +1,36 @@
+<h1>Available Donations</h1>
+
+<form class="filters" (ngSubmit)="search()">
+  <input name="q" [(ngModel)]="filters.q" placeholder="Search food, e.g. rice" aria-label="Search food" />
+  <select name="category" [(ngModel)]="filters.category" aria-label="Category">
+    <option value="">All categories</option>
+    @for (c of categories; track c) { <option [value]="c">{{ c }}</option> }
+  </select>
+  <input name="location" [(ngModel)]="filters.location" placeholder="Location, e.g. Olaya" aria-label="Location" />
+  <button type="submit">Search</button>
+  @if (hasFilters) { <button type="button" class="link" (click)="clear()">Clear</button> }
+</form>
+
+@if (error) { <p class="error">{{ error }}</p> }
+
+@if (loaded && donations.length === 0) {
+  <p>{{ hasFilters ? 'No donations match your search.' : 'No donations are available right now.' }}</p>
+} @else if (donations.length > 0) {
+  <table>
+    <tr><th>Food</th><th>Category</th><th>Quantity</th><th>Pickup location</th><th>Expires</th><th>Donor</th><th></th></tr>
+    @for (d of donations; track d.donationId) {
+      <tr [class.urgent]="isNearExpiry(d)">
+        <td>{{ d.foodType }}</td>
+        <td>{{ d.category }}</td>
+        <td>{{ d.quantity }}</td>
+        <td>{{ d.pickupLocation }}</td>
+        <td>
+          {{ d.expiresAt | date: 'dd/MM/yyyy HH:mm' }}
+          @if (isNearExpiry(d)) { <span class="badge-urgent">Expires soon</span> }
+        </td>
+        <td>{{ d.donorName }}</td>
+        <td><a [routerLink]="['/donations', d.donationId]">View</a></td>
+      </tr>
+    }
+  </table>
+}

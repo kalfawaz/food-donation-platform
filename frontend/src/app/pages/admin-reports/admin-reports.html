@@ -1,0 +1,33 @@
+<h1>Monthly Report {{ year }}</h1>
+<div class="filters no-print">
+  <select [(ngModel)]="year" (ngModelChange)="load()" aria-label="Year">
+    @for (y of years; track y) { <option [ngValue]="y">{{ y }}</option> }
+  </select>
+  <button type="button" (click)="print()">Print / Save as PDF</button>
+</div>
+@if (error) { <p class="error">{{ error }}</p> }
+
+@if (rows.length > 0) {
+  <table class="report">
+    <tr><th>Month</th><th class="right">Created</th><th class="right">Completed</th><th class="right">Cancelled</th><th class="right">Expired</th><th class="right">Portions delivered</th></tr>
+    @for (r of rows; track r.month) {
+      <tr>
+        <td>{{ r.monthName }}</td>
+        <td class="right">{{ r.created }}</td>
+        <td class="right">{{ r.completed }}</td>
+        <td class="right">{{ r.cancelled }}</td>
+        <td class="right">{{ r.expired }}</td>
+        <td class="right">{{ r.portionsDelivered }}</td>
+      </tr>
+    }
+    <tr class="total">
+      <td>Total</td>
+      <td class="right">{{ total('created') }}</td>
+      <td class="right">{{ total('completed') }}</td>
+      <td class="right">{{ total('cancelled') }}</td>
+      <td class="right">{{ total('expired') }}</td>
+      <td class="right">{{ total('portionsDelivered') }}</td>
+    </tr>
+  </table>
+  <p>Completion rate (completed / created): <strong>{{ completionRate }}</strong></p>
+}

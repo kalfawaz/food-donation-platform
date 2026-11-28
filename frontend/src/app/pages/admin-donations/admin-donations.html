@@ -1,0 +1,48 @@
+<h1>All Donations</h1>
+<div class="filters">
+  <select [(ngModel)]="statusFilter" (ngModelChange)="load()" aria-label="Filter by status">
+    <option value="">All statuses</option>
+    @for (s of statuses; track s) { <option [value]="s">{{ s }}</option> }
+  </select>
+  <input [(ngModel)]="search" placeholder="Search food, donor or location" aria-label="Search donations" />
+</div>
+@if (message) { <p class="success">{{ message }}</p> }
+@if (error) { <p class="error">{{ error }}</p> }
+
+@if (loaded && shown.length === 0) {
+  <p>No donations found.</p>
+} @else if (shown.length > 0) {
+  <p class="small-text">{{ shown.length }} donation(s)</p>
+  <table>
+    <tr><th>Food</th><th>Donor</th><th>Pickup location</th><th>Created</th><th>Status</th><th></th></tr>
+    @for (d of shown; track d.donationId) {
+      <tr>
+        <td><a [routerLink]="['/donations', d.donationId]">{{ d.foodType }}</a> ({{ d.quantity }})</td>
+        <td>{{ d.donorName }}</td>
+        <td>{{ d.pickupLocation }}</td>
+        <td>{{ d.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+        <td>
+          <span class="status" [class.expired]="d.status === 'EXPIRED'">{{ d.status }}</span>
+          @if (d.removalReason) { <br /><small class="error">Removed: {{ d.removalReason }}</small> }
+        </td>
+        <td class="actions">
+          @if (canRemove(d) && removingId !== d.donationId) {
+            <button type="button" class="small danger" (click)="startRemove(d)">Remove</button>
+          }
+        </td>
+      </tr>
+      @if (removingId === d.donationId) {
+        <tr class="remove-row">
+          <td colspan="6">
+            <label for="reason">Reason for removing "{{ d.foodType }}" (the donor will see it)</label>
+            <div class="filters">
+              <input id="reason" [(ngModel)]="reason" maxlength="500" placeholder="e.g. Not real food / wrong information" />
+              <button type="button" class="small danger" [disabled]="!reason.trim()" (click)="confirmRemove(d)">Remove listing</button>
+              <button type="button" class="small plain" (click)="removingId = null">Cancel</button>
+            </div>
+          </td>
+        </tr>
+      }
+    }
+  </table>
+}

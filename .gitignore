@@ -1,0 +1,17 @@
+# Frontend (Angular)
+node_modules/
+frontend/dist/
+frontend/.angular/
+
+# Backend (Spring Boot / Maven)
+backend/target/
+backend/uploads/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db

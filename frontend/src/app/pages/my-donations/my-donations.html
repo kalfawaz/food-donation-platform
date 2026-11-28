@@ -1,0 +1,41 @@
+<h1>My Donations</h1>
+<p><a routerLink="/donations/new">+ Create a new donation</a></p>
+@if (error) { <p class="error">{{ error }}</p> }
+@if (message) { <p class="success">{{ message }}</p> }
+
+@if (donations.length === 0) {
+  <p>You have not published any donations yet.</p>
+} @else {
+  <table>
+    <tr><th>Food</th><th>Category</th><th>Quantity</th><th>Expires</th><th>Status</th><th></th></tr>
+    @for (d of donations; track d.donationId) {
+      <tr [class.urgent]="isNearExpiry(d)">
+        <td>{{ d.foodType }}</td>
+        <td>{{ d.category }}</td>
+        <td>{{ d.quantity }}</td>
+        <td>
+          {{ d.expiresAt | date: 'dd/MM/yyyy HH:mm' }}
+          @if (isNearExpiry(d)) { <span class="badge-urgent">Expires soon</span> }
+        </td>
+        <td>
+          <span class="status" [class.expired]="d.status === 'EXPIRED'">{{ d.status }}</span>
+          @if (d.removalReason) { <br /><small class="error">Removed by admin: {{ d.removalReason }}</small> }
+        </td>
+        <td class="actions">
+          <a [routerLink]="['/donations', d.donationId]">View</a>
+          @if (d.status === 'AVAILABLE') {
+            <a [routerLink]="['/donations', d.donationId, 'edit']">Edit</a>
+            @if (confirmCancelId === d.donationId) {
+              <span class="confirm">Cancel it?
+                <button type="button" class="small danger" (click)="cancel(d)">Yes</button>
+                <button type="button" class="small plain" (click)="confirmCancelId = null">No</button>
+              </span>
+            } @else {
+              <button type="button" class="link" (click)="confirmCancelId = d.donationId!">Cancel</button>
+            }
+          }
+        </td>
+      </tr>
+    }
+  </table>
+}

@@ -1,0 +1,54 @@
+<div class="card form-wide">
+  <h1>{{ editId ? 'Edit Donation' : 'New Donation' }}</h1>
+  <form (ngSubmit)="submit()" #f="ngForm">
+    <div class="row">
+      <div class="field">
+        <label for="foodType">Food type *</label>
+        <input id="foodType" name="foodType" [(ngModel)]="donation.foodType" required placeholder="e.g. Cooked rice" />
+      </div>
+      <div class="field">
+        <label for="category">Category *</label>
+        <select id="category" name="category" [(ngModel)]="donation.category" required>
+          <option value="" disabled>Select</option>
+          @for (c of categories; track c) { <option [value]="c">{{ c }}</option> }
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="quantity">Quantity (portions) *</label>
+        <input id="quantity" name="quantity" type="number" min="1" [(ngModel)]="donation.quantity" required />
+      </div>
+      <div class="field">
+        <label for="pickupLocation">Pickup location *</label>
+        <input id="pickupLocation" name="pickupLocation" [(ngModel)]="donation.pickupLocation" required placeholder="Address" />
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="preparedAt">Prepared at *</label>
+        <input id="preparedAt" name="preparedAt" type="datetime-local" [(ngModel)]="donation.preparedAt" required />
+      </div>
+      <div class="field">
+        <label for="expiresAt">Expires at *</label>
+        <input id="expiresAt" name="expiresAt" type="datetime-local" [(ngModel)]="donation.expiresAt" required />
+      </div>
+    </div>
+    <div class="field">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" rows="3" [(ngModel)]="donation.description"></textarea>
+    </div>
+    <div class="field">
+      <label for="image">Food image (optional, JPG or PNG, max 2 MB)</label>
+      <input id="image" type="file" accept="image/jpeg,image/png" (change)="onImageSelected($event)" />
+      @if (shownImage) {
+        <div class="preview">
+          <img [src]="shownImage" alt="Food image preview" />
+          @if (imagePreview) { <button type="button" class="link" (click)="removeImage()">Remove</button> }
+        </div>
+      }
+    </div>
+    @if (error) { <p class="error">{{ error }}</p> }
+    <button type="submit" [disabled]="f.invalid || loading">{{ editId ? 'Save changes' : 'Publish' }}</button>
+  </form>
+</div>

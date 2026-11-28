@@ -1,0 +1,46 @@
+<h1>Deliveries</h1>
+@if (message) { <p class="success">{{ message }}</p> }
+@if (error) { <p class="error">{{ error }}</p> }
+
+<h2>Waiting for a volunteer ({{ waiting.length }})</h2>
+@if (loaded && waiting.length === 0) {
+  <p>No approved donations are waiting.</p>
+} @else if (waiting.length > 0) {
+  @if (volunteers.length === 0) { <p class="error">There are no active volunteers. Ask volunteers to register first.</p> }
+  <table>
+    <tr><th>Food</th><th>From (donor)</th><th>To (charity)</th><th>Expires</th><th>Volunteer</th><th></th></tr>
+    @for (d of waiting; track d.donationId) {
+      <tr>
+        <td><a [routerLink]="['/donations', d.donationId]">{{ d.foodType }}</a> ({{ d.quantity }})</td>
+        <td>{{ d.donorName }}<br /><small>{{ d.pickupLocation }}</small></td>
+        <td>{{ d.charityName }}</td>
+        <td>{{ d.expiresAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+        <td>
+          <select [(ngModel)]="chosen[d.donationId!]" [attr.aria-label]="'Volunteer for ' + d.foodType">
+            <option [ngValue]="null">Choose...</option>
+            @for (v of volunteers; track v.userId) { <option [ngValue]="v.userId">{{ v.name }}</option> }
+          </select>
+        </td>
+        <td><button type="button" class="small" (click)="assign(d)">Assign</button></td>
+      </tr>
+    }
+  </table>
+}
+
+<h2>In progress ({{ inProgress.length }})</h2>
+@if (loaded && inProgress.length === 0) {
+  <p>No deliveries in progress.</p>
+} @else if (inProgress.length > 0) {
+  <table>
+    <tr><th>Food</th><th>From</th><th>To</th><th>Volunteer</th><th>Status</th></tr>
+    @for (d of inProgress; track d.donationId) {
+      <tr>
+        <td><a [routerLink]="['/donations', d.donationId]">{{ d.foodType }}</a></td>
+        <td>{{ d.donorName }}</td>
+        <td>{{ d.charityName }}</td>
+        <td>{{ d.volunteerName }}</td>
+        <td><span class="status">{{ d.status }}</span></td>
+      </tr>
+    }
+  </table>
+}

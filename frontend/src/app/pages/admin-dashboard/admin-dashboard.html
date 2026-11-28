@@ -1,0 +1,34 @@
+<h1>Dashboard</h1>
+@if (error) { <p class="error">{{ error }}</p> }
+
+@if (data; as d) {
+  <div class="tiles">
+    <a class="tile" routerLink="/admin/donations"><span class="num">{{ d.availableNow }}</span><span>Available now</span></a>
+    <a class="tile attention" routerLink="/admin/deliveries"><span class="num">{{ d.waitingForVolunteer }}</span><span>Waiting for a volunteer</span></a>
+    <a class="tile" routerLink="/admin/deliveries"><span class="num">{{ d.inDelivery }}</span><span>In delivery</span></a>
+    <div class="tile good"><span class="num">{{ d.completedThisMonth }}</span><span>Completed this month</span></div>
+    <div class="tile good"><span class="num">{{ d.portionsDelivered }}</span><span>Portions delivered (total)</span></div>
+    <a class="tile" routerLink="/admin/users"><span class="num">{{ d.activeVolunteers }}</span><span>Active volunteers</span></a>
+  </div>
+
+  <div class="row">
+    <div class="card half">
+      <h2>Donations by status ({{ d.totalDonations }})</h2>
+      @for (s of statuses; track s) {
+        <div class="bar-row">
+          <span class="bar-label">{{ s }}</span>
+          <span class="bar"><span class="bar-fill" [style.width.%]="barWidth(d.donationsByStatus[s])"></span></span>
+          <span class="bar-value">{{ d.donationsByStatus[s] }}</span>
+        </div>
+      }
+    </div>
+    <div class="card half">
+      <h2>Users ({{ d.totalUsers }})</h2>
+      <table>
+        @for (r of roles; track r) {
+          <tr><td>{{ r }}</td><td class="right">{{ d.usersByRole[r] }}</td></tr>
+        }
+      </table>
+    </div>
+  </div>
+}

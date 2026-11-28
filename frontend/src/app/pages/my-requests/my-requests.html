@@ -1,0 +1,27 @@
+<h1>My Requests</h1>
+@if (message) { <p class="success">{{ message }}</p> }
+@if (error) { <p class="error">{{ error }}</p> }
+
+@if (loaded && requests.length === 0) {
+  <p>You have not requested any donations yet. Find food in <a routerLink="/donations">Available Donations</a>.</p>
+} @else if (requests.length > 0) {
+  <table>
+    <tr><th>Food</th><th>Quantity</th><th>Pickup location</th><th>Requested</th><th>Request</th><th>Delivery</th><th></th></tr>
+    @for (r of requests; track r.requestId) {
+      <tr>
+        <td>{{ r.foodType }}</td>
+        <td>{{ r.quantity }}</td>
+        <td>{{ r.pickupLocation }}</td>
+        <td>{{ r.requestedAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+        <td><span [class]="'badge ' + r.status">{{ r.status }}</span></td>
+        <td>@if (r.status === 'APPROVED') { <span class="status">{{ r.donationStatus }}</span> } @else { - }</td>
+        <td class="actions">
+          <a [routerLink]="['/donations', r.donationId]">View</a>
+          @if (r.status === 'APPROVED' && r.donationStatus === 'DELIVERED') {
+            <button type="button" class="small" (click)="confirmReceipt(r)">Confirm receipt</button>
+          }
+        </td>
+      </tr>
+    }
+  </table>
+}
